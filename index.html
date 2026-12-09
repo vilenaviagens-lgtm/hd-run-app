@@ -229,6 +229,68 @@
     color:var(--ink-faint);
     line-height:1.5;
   }
+  .agenda{
+    margin-bottom:22px;
+    padding:12px 14px;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:8px;
+  }
+  .agenda:empty{ display:none; }
+  .agenda-titulo{
+    font-size:12.5px;
+    font-weight:600;
+    margin-bottom:2px;
+  }
+  .agenda-sub{
+    font-size:11px;
+    color:var(--ink-faint);
+    line-height:1.45;
+    margin-bottom:10px;
+  }
+  .agenda-dia{
+    display:flex;
+    align-items:baseline;
+    gap:9px;
+    padding:7px 0;
+    border-top:1px solid var(--line);
+  }
+  .agenda-dia:first-of-type{ border-top:none; }
+  .agenda-dia.passado{ opacity:0.45; }
+  .agenda-dia.hoje{
+    border-left:2px solid var(--track);
+    margin-left:-14px;
+    padding-left:12px;
+  }
+  .agenda-data{
+    flex:0 0 62px;
+    font-family:var(--font-mono);
+    font-size:11.5px;
+    color:var(--ink-dim);
+  }
+  .agenda-corpo{ flex:1; min-width:0; }
+  .agenda-esporte{
+    font-size:12.5px;
+    color:var(--ink);
+  }
+  .agenda-treino{
+    display:inline-block;
+    margin-top:3px;
+    padding:3px 9px;
+    border-radius:12px;
+    border:1px solid var(--track-light);
+    background:transparent;
+    color:var(--track-light);
+    font-family:var(--font-head);
+    font-size:11px;
+    cursor:pointer;
+  }
+  .agenda-nota{
+    font-size:10.5px;
+    color:var(--ink-faint);
+    line-height:1.45;
+    margin-top:3px;
+  }
   .gym-undo{
     display:flex;
     align-items:center;
@@ -1238,6 +1300,7 @@
   </div>
 
   <div id="tabAcademia">
+    <div class="agenda" id="agendaBox"></div>
     <div class="lap">
       <div class="lap-track">
         <div class="lap-fill" id="gymLapFill" style="width:0%"></div>
@@ -1279,7 +1342,7 @@
 
 
 <script>
-const APP_VERSION = "2026-10-16.1";
+const APP_VERSION = "2026-12-09.1";
 
 // The whole app is one HTML file, so a phone that cached it keeps showing an old
 // build forever. Compare the published version with this one and switch to it.
@@ -3086,7 +3149,66 @@ function renderGymVolume(){
   }).join("");
 }
 
+// Programação combinada para estas duas semanas. Fora do ciclo normal do app:
+// quem manda na semana é o calendário de futebol, tênis, hyrox e futevôlei.
+// O bloco some sozinho depois do último dia, para não virar entulho.
+const AGENDA = [
+  {data:"2026-12-09", esporte:"Futebol", treino:"C", nota:"Pode ser antes da partida. Nada de perna hoje."},
+  {data:"2026-12-10", esporte:"Tênis"},
+  {data:"2026-12-11", esporte:"Folga", nota:"Véspera de hyrox."},
+  {data:"2026-12-12", esporte:"Hyrox"},
+  {data:"2026-12-13", esporte:"Folga"},
+  {data:"2026-12-14", esporte:"Só academia", treino:"D", nota:"Dosado: terra romeno com 70-75% da carga, 3x10, sem buscar progressão. Hyrox foi anteontem, tem futevôlei amanhã e futebol na quarta — posterior dolorido com sprint é risco de estiramento. Ignore a sugestão de subir carga neste dia."},
+  {data:"2026-12-15", esporte:"Futevôlei", treino:"A", nota:"Academia depois do futevôlei."},
+  {data:"2026-12-16", esporte:"Tênis e futebol"},
+  {data:"2026-12-17", esporte:"Tênis", treino:"C", nota:"Sem perna: hyrox é amanhã."},
+  {data:"2026-12-18", esporte:"Hyrox"},
+  {data:"2026-12-19", esporte:"Corrida"}
+];
+
+function renderAgenda(){
+  const el = document.getElementById("agendaBox");
+  if(!el) return;
+  const hoje = new Date(); hoje.setHours(0,0,0,0);
+  const ultimo = new Date(AGENDA[AGENDA.length-1].data + "T00:00:00");
+  if(hoje > ultimo){ el.innerHTML = ""; return; }
+
+  const dias = AGENDA.map(d=>{
+    const data = new Date(d.data + "T00:00:00");
+    const passado = data < hoje;
+    const eHoje = data.getTime() === hoje.getTime();
+    const w = GYM_PLAN.find(x => x.id === d.treino);
+    const chip = w
+      ? `<button type="button" class="agenda-treino" data-role="agendatreino" data-id="${w.id}">${w.name} · ${w.focus}</button>`
+      : "";
+    const rotulo = data.toLocaleDateString("pt-BR", {weekday:"short", day:"2-digit", month:"2-digit"}).replace(".", "");
+    return `<div class="agenda-dia${passado ? " passado":""}${eHoje ? " hoje":""}">
+        <span class="agenda-data">${rotulo}</span>
+        <span class="agenda-corpo">
+          <span class="agenda-esporte">${d.esporte || "—"}</span>
+          ${chip ? ("<br/>" + chip) : ""}
+          ${d.nota ? `<div class="agenda-nota">${d.nota}</div>` : ""}
+        </span>
+      </div>`;
+  }).join("");
+
+  el.innerHTML = `
+    <div class="agenda-titulo">Programação destas duas semanas</div>
+    <div class="agenda-sub">Combinada com o calendário de esportes. Toque no treino para abrir o cartão dele.</div>
+    ${dias}`;
+
+  el.querySelectorAll('[data-role="agendatreino"]').forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      openGymCard = btn.getAttribute("data-id");
+      renderGymList();
+      const alvo = document.querySelector(".gym-card .gym-body.open");
+      if(alvo) alvo.closest(".gym-card").scrollIntoView({behavior:"smooth", block:"start"});
+    });
+  });
+}
+
 function renderGymAll(){
+  renderAgenda();
   renderGymList();
   renderGymTopSummary();
   renderGymHistory();
