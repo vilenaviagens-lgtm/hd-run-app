@@ -1342,7 +1342,7 @@
 
 
 <script>
-const APP_VERSION = "2026-12-09.1";
+const APP_VERSION = "2026-12-09.2";
 
 // The whole app is one HTML file, so a phone that cached it keeps showing an old
 // build forever. Compare the published version with this one and switch to it.
@@ -2250,8 +2250,8 @@ const GYM_PLAN = [
   {id:"C", name:"Treino C", focus:"Superior · Costas e ombro", exercises:[
     {key:"c2", grupo:"Costas", name:"Puxada supinada", target:"4x8-10", how:"Pegada supinada na largura dos ombros. Puxe a barra até a parte alta do peito levando os cotovelos para baixo e para trás, e suba controlando.", rest:90, inc:2.5},
     {key:"c7", grupo:"Costas", name:"Remada baixa (triângulo)", target:"3x10-12", how:"Sentado, coluna neutra e joelhos levemente flexionados. Puxe o triângulo até a barriga aproximando as escápulas, sem jogar o tronco para trás, e volte alongando as costas.", rest:90, inc:2.5},
-    {key:"a2", grupo:"Ombro", name:"Desenvolvimento com halteres", target:"4x8-10", how:"Sentado com o encosto quase vertical. Suba os halteres até quase estender os cotovelos, sem travar, e desça até a altura das orelhas.", rest:90, inc:2},
-    {key:"a3", grupo:"Peito", name:"Crucifixo peck deck", target:"3x12-15", how:"Costas apoiadas e cotovelos na altura do peito. Feche os braços juntando as manoplas à frente, segure meio segundo, e volte controlando o alongamento.", rest:60, inc:2.5},
+    {key:"a2", grupo:"Ombro", name:"Desenvolvimento com halteres", target:"3x8-10", how:"Sentado com o encosto quase vertical. Suba os halteres até quase estender os cotovelos, sem travar, e desça até a altura das orelhas.", rest:90, inc:2},
+    {key:"a3", grupo:"Peito", name:"Crucifixo peck deck", target:"4x10-12", how:"Costas apoiadas e cotovelos na altura do peito. Feche os braços juntando as manoplas à frente, segure meio segundo, e volte controlando o alongamento.", rest:60, inc:2.5},
     {key:"c3", grupo:"Ombro", name:"Crucifixo invertido (halteres/peck deck)", target:"3x12-15", how:"Tronco inclinado à frente ou no peck deck invertido. Abra os braços conduzindo pelos cotovelos, apertando a parte de trás dos ombros, e volte devagar.", rest:60, inc:1},
     {key:"a6", grupo:"Tríceps", name:"Tríceps testa", target:"3x10-12", how:"Deitado, cotovelos apontados para o teto e parados. Desça a barra até próximo da testa e estenda os braços sem abrir os cotovelos.", rest:60, inc:1},
     {key:"c5", grupo:"Bíceps", name:"Rosca martelo", target:"3x12", how:"Halteres com pegada neutra, polegares para cima. Suba sem girar o punho, cotovelos fixos ao lado do corpo, e desça controlando.", rest:60, inc:1}
@@ -3155,15 +3155,15 @@ function renderGymVolume(){
 const AGENDA = [
   {data:"2026-12-09", esporte:"Futebol", treino:"C", nota:"Pode ser antes da partida. Nada de perna hoje."},
   {data:"2026-12-10", esporte:"Tênis"},
-  {data:"2026-12-11", esporte:"Folga", nota:"Véspera de hyrox."},
+  {data:"2026-12-11", esporte:"Só academia", treino:"A", nota:"Versão curta, 30min: supino reto, supino inclinado e elevação lateral, longe da falha. É véspera de hyrox, então nada de buscar carga. Registre o treino sem preencher os pesos — assim ele conta na semana sem bagunçar a sugestão do A completo de terça."},
   {data:"2026-12-12", esporte:"Hyrox"},
   {data:"2026-12-13", esporte:"Folga"},
   {data:"2026-12-14", esporte:"Só academia", treino:"D", nota:"Dosado: terra romeno com 70-75% da carga, 3x10, sem buscar progressão. Hyrox foi anteontem, tem futevôlei amanhã e futebol na quarta — posterior dolorido com sprint é risco de estiramento. Ignore a sugestão de subir carga neste dia."},
   {data:"2026-12-15", esporte:"Futevôlei", treino:"A", nota:"Academia depois do futevôlei."},
   {data:"2026-12-16", esporte:"Tênis e futebol"},
-  {data:"2026-12-17", esporte:"Tênis", treino:"C", nota:"Sem perna: hyrox é amanhã."},
+  {data:"2026-12-17", esporte:"Tênis", treino:"A", nota:"A de novo, e não C: é o treino que tem peito de verdade. Use o \"trocar exercício\" para variar — supino reto por supino máquina, remada curvada por remada unilateral. Sem perna: hyrox é amanhã."},
   {data:"2026-12-18", esporte:"Hyrox"},
-  {data:"2026-12-19", esporte:"Corrida"}
+  {data:"2026-12-19", esporte:"Corrida", nota:"Dia seguinte ao hyrox: longão em ritmo de conversa, na faixa fácil que o topo mostra. Não é dia de buscar pace."}
 ];
 
 function renderAgenda(){
