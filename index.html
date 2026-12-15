@@ -1342,7 +1342,7 @@
 
 
 <script>
-const APP_VERSION = "2026-12-15.1";
+const APP_VERSION = "2026-12-15.2";
 
 // The whole app is one HTML file, so a phone that cached it keeps showing an old
 // build forever. Compare the published version with this one and switch to it.
@@ -2226,7 +2226,8 @@ const GYM_STYLE = {
   "Superior · Peito e ombro": {color:"#E2703F", bg:"#3A2416", fg:"#E2703F"},
   "Inferior · Quadríceps": {color:"#D19A4A", bg:"#3A2E16", fg:"#D19A4A"},
   "Superior · Costas e ombro": {color:"#7C9A5A", bg:"#293620", fg:"#9FBF7D"},
-  "Inferior · Posterior": {color:"#5B8FA8", bg:"#1C2E36", fg:"#7FB4CC"}
+  "Inferior · Posterior": {color:"#5B8FA8", bg:"#1C2E36", fg:"#7FB4CC"},
+  "Core · fora da rotação": {color:"#A98BC4", bg:"#2C2438", fg:"#C0A8D6"}
 };
 
 const GYM_PLAN = [
@@ -2263,6 +2264,13 @@ const GYM_PLAN = [
     {key:"d5", grupo:"Panturrilha", name:"Panturrilha sentado", target:"4x15-20", how:"Joelhos a 90° com o apoio sobre as coxas. Suba na ponta dos pés, pausa no topo, e desça alongando bem.", rest:45, inc:2.5},
     {key:"d7", grupo:"Ombro", name:"Elevação lateral (extra de ombro)", target:"3x15-20", how:"Mesma execução do treino A, com carga mais leve: suba até a altura dos ombros conduzindo pelos cotovelos e desça devagar. É a terceira dose de ombro da semana, então priorize a técnica.", rest:45, inc:1},
     {key:"d6", grupo:"Core", name:"Abdominal", target:"3x15", how:"Deitado, mãos ao lado da cabeça sem puxar o pescoço. Enrole a coluna tirando as escápulas do chão e desça controlando.", rest:45, inc:null}
+  ]},
+  {id:"E", name:"Treino E", focus:"Core · fora da rotação", exercises:[
+    {key:"e1", grupo:"Core", name:"Abdominal na polia", target:"3x12-15", how:"Ajoelhado de costas para a polia alta, corda ao lado da cabeça. Enrole a coluna levando os cotovelos na direção dos joelhos usando o abdômen, não os braços, e volte controlando sem deixar o peso bater. Se estiver dobrando pelo quadril, a carga está alta demais. É o exercício que progride com carga — por isso vem primeiro.", rest:45, inc:2.5},
+    {key:"e2", grupo:"Core", name:"Elevação de pernas", target:"3x12-15", how:"Suspenso na barra ou deitado com as mãos sob o quadril. Suba as pernas até a vertical sem balançar e desça controlando: a descida é onde o exercício acontece. Se a lombar sair do chão, dobre um pouco os joelhos.", rest:45, inc:null},
+    {key:"e3", grupo:"Core", name:"Dead bug", target:"3x10 (cada lado)", how:"Deitado, braços apontados para o teto e joelhos a 90°. Desça o braço e a perna opostos devagar, três segundos para ir e três para voltar, com a lombar colada no chão o tempo todo. Se a lombar arquear, reduza a amplitude.", rest:30, inc:null},
+    {key:"e4", grupo:"Core", name:"Prancha", target:"3x40s", how:"Antebraços e pontas dos pés, corpo alinhado da cabeça aos calcanhares. Contraia abdômen e glúteo, sem deixar o quadril cair nem subir. Quarenta segundos firmes valem mais que um minuto torto.", rest:30, inc:null},
+    {key:"e5", grupo:"Core", name:"Prancha lateral", target:"3x30s (cada lado)", how:"Apoio em um antebraço, corpo alinhado de lado e quadril alto. Não deixe o quadril descer. Faça os dois lados.", rest:30, inc:null}
   ]}
 ];
 
@@ -2700,7 +2708,10 @@ function runClashHTML(workout){
 function getOrderedWorkouts(){
   const idx = WORKOUT_ORDER_IDS.indexOf(GYM_NEXT_ID);
   const ids = WORKOUT_ORDER_IDS.slice(idx).concat(WORKOUT_ORDER_IDS.slice(0, idx));
-  return ids.map(id => GYM_PLAN.find(w => w.id === id)).filter(Boolean);
+  const naRotacao = ids.map(id => GYM_PLAN.find(w => w.id === id)).filter(Boolean);
+  // treinos fora do ciclo (core) ficam no fim, disponíveis sem entrar na rotação
+  const avulsos = GYM_PLAN.filter(w => WORKOUT_ORDER_IDS.indexOf(w.id) === -1);
+  return naRotacao.concat(avulsos);
 }
 
 function startOfWeek(d){
@@ -3092,9 +3103,11 @@ function renderGymList(){
         saveGymWeights();
 
         const idx = WORKOUT_ORDER_IDS.indexOf(workout.id);
-        GYM_NEXT_ID = WORKOUT_ORDER_IDS[(idx + 1) % WORKOUT_ORDER_IDS.length];
-        saveGymRotation();
-        openGymCard = GYM_NEXT_ID;
+        if(idx !== -1){
+          GYM_NEXT_ID = WORKOUT_ORDER_IDS[(idx + 1) % WORKOUT_ORDER_IDS.length];
+          saveGymRotation();
+          openGymCard = GYM_NEXT_ID;
+        }
 
         renderGymTopSummary();
         renderGymHistory();
